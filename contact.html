@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontak Admin via WhatsApp</title>
+<style>
+    body { 
+        font-family: Arial, sans-serif; 
+        margin: 0; 
+        background: #f2f2f2; 
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    /* Overlay gelap */
+    .overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        z-index: 999;
+    }
+
+    /* Popup besar di tengah dengan animasi */
+    .wa-popup {
+        background: white;
+        width: 400px;
+        max-width: 90%;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        padding: 20px;
+        z-index: 1000;
+        transform: scale(0);
+        opacity: 0;
+        transition: transform 0.4s ease, opacity 0.4s ease;
+        position: relative;
+    }
+    .wa-popup.show {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    .wa-popup h2 { text-align: center; margin-top: 0; }
+    .wa-popup input, .wa-popup textarea, .wa-popup button {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+    .wa-popup button {
+        background: #25D366;
+        color: white;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+    }
+    .wa-popup button:hover { background: #128C7E; }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 20px;
+        cursor: pointer;
+        color: #888;
+    }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="wa-popup" id="waPopup">
+    <span class="close-btn" id="closePopup">&times;</span>
+    <h2>Kirim Pesan ke Admin</h2>
+    <input type="text" id="waName" placeholder="Nama Anda">
+    <textarea id="waMessage" rows="5" placeholder="Pesan Anda"></textarea>
+    <button id="sendWA">Kirim via WhatsApp</button>
+</div>
+
+<script>
+const waPopup = document.getElementById('waPopup');
+const closePopup = document.getElementById('closePopup');
+const overlay = document.getElementById('overlay');
+const sendWA = document.getElementById('sendWA');
+
+// Tampilkan popup di tengah
+function showPopup() {
+    overlay.style.display = 'block';
+    waPopup.classList.add('show');
+}
+
+// Tutup popup
+function closePopupFunc() {
+    overlay.style.display = 'none';
+    waPopup.classList.remove('show');
+}
+
+closePopup.addEventListener('click', closePopupFunc);
+overlay.addEventListener('click', closePopupFunc);
+
+// Kirim pesan ke WA admin
+sendWA.addEventListener('click', () => {
+    const name = document.getElementById('waName').value.trim();
+    const message = document.getElementById('waMessage').value.trim();
+
+    if(!name || !message){
+        alert("Mohon isi semua kolom!");
+        return;
+    }
+
+    const text = `Halo Admin, saya ${name} ingin menyampaikan pesan: ${message}`;
+    const phone = "6289612040001";
+    const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
+
+    window.open(url, "_blank");
+
+    // Reset form & tutup popup
+    document.getElementById('waName').value = '';
+    document.getElementById('waMessage').value = '';
+    closePopupFunc();
+});
+
+// Otomatis tampilkan popup saat halaman dibuka
+showPopup();
+</script>
+
+</body>
+</html>
